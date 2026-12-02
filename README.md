@@ -324,7 +324,7 @@ Two skills ship in this repo:
 
 ## Architecture
 
-See [docs/architecture.md](docs/architecture.md) for the package map and dependency rules.
+See [docs/architecture-overview.md](docs/architecture-overview.md) for the package map and dependency rules.
 
 Runtime CSS/JS lives in `internal/web/assets` and is embedded by Go. The root `assets/` directory is documentation media only.
 
