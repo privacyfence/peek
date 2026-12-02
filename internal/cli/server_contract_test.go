@@ -88,6 +88,12 @@ func TestCLIAgainstRealServer(t *testing.T) {
 		t.Fatalf("list: no line with slug, public and Contract:\n%s", out)
 	}
 
+	out = run("get", slug)
+	mustContain("get", out, "slug:            "+slug, "name:            Contract", "visibility:      public")
+
+	out = run("get", slug, "--html")
+	mustContain("get html", out, "contract")
+
 	out = run("stats", slug)
 	mustContain("stats", out, "slug:            "+slug, "name:            Contract", "total visits:")
 

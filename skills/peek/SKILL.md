@@ -101,6 +101,7 @@ Restricted pages admit only the owner, admins, and signed-in viewers matching a 
 ```sh
 peek upload page.html --slug <slug>
 peek versions <slug>
+peek get <slug> [--json]   # details of one page you may view; --html [--version <n>|latest] [-o <file>] downloads its HTML
 ```
 
 The link stays the same and serves the latest version; `/p/<slug>/v/<n>` serves version `n`. `--slug` cannot be combined with `--visibility` or `--name`.

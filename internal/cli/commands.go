@@ -12,7 +12,7 @@ import (
 // commandNames are the commands Run dispatches to a cmdXxx function; each one
 // answers --help and -h with its own usage lines.
 var commandNames = []string{
-	"login", "config", "upload", "list", "delete", "visibility", "rename",
+	"login", "config", "upload", "list", "get", "delete", "visibility", "rename",
 	"grant", "revoke", "grants", "versions", "stats", "comments", "export",
 	"delete-all", "token", "provisioner", "backend",
 }
@@ -56,6 +56,8 @@ func Run(args []string) int {
 		err = cmdUpload(rest)
 	case "list":
 		err = cmdList(rest)
+	case "get":
+		err = cmdGet(rest)
 	case "delete":
 		err = cmdDelete(rest)
 	case "visibility":
@@ -118,6 +120,8 @@ Usage:
   peek upload <file.html> --slug <slug>        upload a new version of an existing page
   peek upload <file.html> --backend <image> [--backend-port <n>]  attach a backend container
   peek list
+  peek get <slug> [--json]             show one page's details
+  peek get <slug> --html [--version <n>|latest] [-o <file>]   download a page's HTML
   peek delete <slug>
   peek visibility <slug> public
   peek visibility <slug> signed-in

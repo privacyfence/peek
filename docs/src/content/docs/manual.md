@@ -45,6 +45,7 @@ Useful CLI commands:
 
 ```text
 peek list
+peek get <slug>            # details of one page; add --html to download its HTML
 peek stats <slug>
 peek comments <slug> [--version <n>]
 peek versions <slug>

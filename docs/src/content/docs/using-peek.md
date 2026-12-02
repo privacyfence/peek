@@ -53,6 +53,7 @@ Upload a new version of an existing page by slug:
 ```sh
 peek upload demo.html --slug <slug>
 peek versions <slug>
+peek get <slug> --html --version 1 -o v1.html   # download any version you may view
 ```
 
 `/p/<slug>` always serves the latest version and `/p/<slug>/v/<n>` serves a specific one, with a banner linking to the latest. Visibility and name stay as they were. Comments belong to the version they were written on.
