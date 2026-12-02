@@ -10,7 +10,7 @@ org: privacyfence
 repos:
   include: ["peek"]
   skip_archived: true
-  skip_forks: true
+  skip_forks: false
 
 repo_settings:
   allow_merge_commit: true         # pull requests merge with a merge commit (the tld default, git.merge_style)
