@@ -158,7 +158,7 @@ Page owners can attach a Docker image to a page version (`peek upload --backend`
 2. Give the peekd user access to the socket (the image runs as uid 65532; in Compose use `group_add` with `export DOCKER_GID=$(stat -c %g /var/run/docker.sock)`), and attach a containerised peekd to the backend network so it can reach the containers. Docker Desktop on macOS/Windows needs peekd in a container.
 3. On the Admin page's **Backends** tab set the allowed images (`ghcr.io/acme/` prefixes or exact repositories; empty allows none), and optionally memory, CPU, idle stop, max running backends and registry credentials.
 
-The Docker socket is root on the host: prefer rootless Docker/Podman or a dedicated VM, and keep the allowed list short. Containers get fixed limits, a read-only root filesystem, no capabilities and no published ports. Backend volumes (`peek-<instance>-data-u<id>`) are not in `peekd backup` and are deleted with the page. Backends do not use the Email tab's SMTP settings. Migration 16 (`upload_backends`) adds the backend tables. Details: `docs/operations.md`.
+The Docker socket is root on the host: prefer rootless Docker/Podman or a dedicated VM, and keep the allowed list short. Containers get fixed limits, a read-only root filesystem, no capabilities and no published ports. Backend volumes (`peek-<instance>-data-u<id>`) are not in `peekd backup` and are deleted with the page. Backends do not use the Email tab's SMTP settings. Migration 16 (`upload_backends`) adds the backend tables. Details: `docs/guides/operations.md`.
 
 ### Data export and deletion
 

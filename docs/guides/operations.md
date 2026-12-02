@@ -78,11 +78,11 @@ PEEK_PROVISIONING_KEY_FILE=/run/secrets/peek_provisioning_key \
 peekd --data ./data
 ```
 
-Those sign-in settings are then locked on the Admin page, `/setup` is skipped, and `alice@example.com` becomes admin at the first SSO sign-in. See [Configure sign-in from the environment](src/content/docs/auth-access.md#configure-sign-in-from-the-environment).
+Those sign-in settings are then locked on the Admin page, `/setup` is skipped, and `alice@example.com` becomes admin at the first SSO sign-in. See [Configure sign-in from the environment](../src/content/docs/auth-access.md#configure-sign-in-from-the-environment).
 
 For company usage, prefer OAuth/SSO with invite-only signup. Google Workspace organizations can use `auth_google_org_signup` instead of invites. Admins can configure Google, GitHub, or generic OpenID Connect on the **Admin** page (the **Admin** button next to **Sign out**), create invite links, and promote or disable users later. Direct bearer tokens remain appropriate for internal automation, CI jobs, and agents. Users can create their own from **Dashboard → API keys**. API tokens follow the same account rules as dashboard sign-in: a token is refused with 403 when its account is disabled, when its email does not match the allowed email domain, or, while OAuth login is enabled, when a non-admin account has no linked OAuth identity (the token a provisioning key minted for an account is the one exception to the OAuth rule). Tokens from `peek token create` / `POST /api/tokens` belong to automation accounts without an email; only disabling applies to them. Tokens from `peek login` expire 90 days after approval; dashboard keys and admin tokens do not expire unless created with `expires_hours`.
 
-A directory such as PrivacyFence can create and connect accounts through a provisioning key: see [the Provisioning keys section](src/content/docs/auth-access.md#provisioning-keys) of the auth documentation. The key is shown once by `peek provisioner create`; keep it in the key holder's secret store, and revoke it with `peek provisioner revoke <id>` if it leaks.
+A directory such as PrivacyFence can create and connect accounts through a provisioning key: see [the Provisioning keys section](../src/content/docs/auth-access.md#provisioning-keys) of the auth documentation. The key is shown once by `peek provisioner create`; keep it in the key holder's secret store, and revoke it with `peek provisioner revoke <id>` if it leaks.
 
 ## Page Access
 
@@ -171,7 +171,7 @@ Peek logs structured JSON to stderr. Set `PEEK_LOG_LEVEL=debug`, `info`, or `war
 
 ## Upgrades And Rollbacks
 
-Before upgrading, take a SQLite backup and confirm you know where uploaded object bytes live. Run the new binary against a staging copy of the data directory when changing storage, auth, retention, or database-related code. Security fixes and how to report a vulnerability: [SECURITY.md](../SECURITY.md).
+Before upgrading, take a SQLite backup and confirm you know where uploaded object bytes live. Run the new binary against a staging copy of the data directory when changing storage, auth, retention, or database-related code. Security fixes and how to report a vulnerability: [SECURITY.md](../../SECURITY.md).
 
 ### v0.18.1
 

@@ -1,6 +1,6 @@
 # Changelog
 
-All notable user-visible changes to Peek are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Peek uses [Semantic Versioning](https://semver.org/). Earlier releases are described in their [GitHub release notes](https://github.com/privacyfence/peek/releases); upgrade-relevant changes per version are in [docs/operations.md](docs/operations.md#upgrades-and-rollbacks).
+All notable user-visible changes to Peek are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Peek uses [Semantic Versioning](https://semver.org/). Earlier releases are described in their [GitHub release notes](https://github.com/privacyfence/peek/releases); upgrade-relevant changes per version are in [docs/guides/operations.md](docs/guides/operations.md#upgrades-and-rollbacks).
 
 ## [Unreleased]
 
@@ -49,7 +49,7 @@ All notable user-visible changes to Peek are recorded here. The format follows [
 
 ### Added
 
-- Live reload: an open `/p/<slug>` page reloads by itself when a new version is uploaded, through a Server-Sent Events stream at `/api/uploads/<slug>/events`. It waits while the tab is hidden or a comment is being written; `/p/<slug>/v/<n>` links stay on their version. Reverse proxies must not buffer `text/event-stream` responses (see docs/operations.md).
+- Live reload: an open `/p/<slug>` page reloads by itself when a new version is uploaded, through a Server-Sent Events stream at `/api/uploads/<slug>/events`. It waits while the tab is hidden or a comment is being written; `/p/<slug>/v/<n>` links stay on their version. Reverse proxies must not buffer `text/event-stream` responses (see docs/guides/operations.md).
 
 ## [0.15.2] - 2026-10-27
 

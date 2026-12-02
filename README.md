@@ -77,7 +77,7 @@ docker run -d --name peek -p 7700:7700 \
   -e PEEK_BASE_URL=https://peek.example.com \
   ghcr.io/privacyfence/peek:latest
 ```
-For production, pin a release tag (`ghcr.io/privacyfence/peek:<version>`) or an image digest (`ghcr.io/privacyfence/peek@sha256:…`). The `/data` volume holds the database, uploads, and signing key. On first run Peek prints a one-time setup URL, or starts fully configured from environment variables (see [First Run](docs/operations.md#first-run-and-access)). The image is `scratch`-based, multi-arch (`amd64`/`arm64`), runs as uid 65532.
+For production, pin a release tag (`ghcr.io/privacyfence/peek:<version>`) or an image digest (`ghcr.io/privacyfence/peek@sha256:…`). The `/data` volume holds the database, uploads, and signing key. On first run Peek prints a one-time setup URL, or starts fully configured from environment variables (see [First Run](docs/guides/operations.md#first-run-and-access)). The image is `scratch`-based, multi-arch (`amd64`/`arm64`), runs as uid 65532.
 
 ```sh
 docker compose up -d
@@ -149,7 +149,7 @@ The container listens on `$PORT` (default 8080, change it with `--backend-port`)
 | `X-Peek-Viewer` | A stable per-page id for the viewer's browser (not shared between pages). For token calls, a stable per-page id of the calling account. |
 | `X-Peek-User-Id`, `X-Peek-User-Email` | The signed-in account, only on `signed-in` and `restricted` pages. Public-page backends never learn who a signed-in viewer is. |
 
-Backends need Docker or Podman and an admin who allows image prefixes on the Admin page. See [docs/operations.md](docs/operations.md#page-backends) for the operator setup and [examples/contact-form](examples/contact-form) for a complete backend that sends email and stores submissions, or [examples/random-number](examples/random-number) for the smallest one, explained line by line.
+Backends need Docker or Podman and an admin who allows image prefixes on the Admin page. See [docs/guides/operations.md](docs/guides/operations.md#page-backends) for the operator setup and [examples/contact-form](examples/contact-form) for a complete backend that sends email and stores submissions, or [examples/random-number](examples/random-number) for the smallest one, explained line by line.
 
 ## CLI reference
 
@@ -266,7 +266,7 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md); please do not open a 
 | Uploaded HTML steals data | Rendered in `<iframe sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox">` and served with CSP `sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox`, so it has an opaque origin even when the raw URL is opened directly; `/raw` refuses non-iframe loads (`Sec-Fetch-Dest`). |
 | Cross-origin attacks | Parent and iframe communicate only via `postMessage`. |
 | Bypassing page access | `/raw` requires a short-lived HMAC-signed view token bound to the HttpOnly visitor cookie, and re-checks page access on every load, so revoking a grant or changing visibility takes effect immediately. |
-| Backend container escapes or exhausts the host | Images must match an admin-allowed registry prefix. Every container gets fixed memory, CPU and PID limits, a read-only root filesystem (writable `/tmp` and `/data` only), all capabilities dropped, `no-new-privileges`, and no published ports. Page owners cannot choose mounts, privileges or network mode. The Docker socket is still root on the host; see [docs/operations.md](docs/operations.md#page-backends). |
+| Backend container escapes or exhausts the host | Images must match an admin-allowed registry prefix. Every container gets fixed memory, CPU and PID limits, a read-only root filesystem (writable `/tmp` and `/data` only), all capabilities dropped, `no-new-privileges`, and no published ports. Page owners cannot choose mounts, privileges or network mode. The Docker socket is still root on the host; see [docs/guides/operations.md](docs/guides/operations.md#page-backends). |
 | Calling a backend around Peek | `/svc` runs the page's access check on every request, requires a custom `X-Peek-Svc` header (which forces a CORS preflight Peek never answers) and a same-origin `Sec-Fetch-Site`; the browser relay refuses `..` segments and stops relaying once the iframe has navigated away. API tokens reach a backend only through `/api/uploads/<slug>/versions/<n>/svc/`, under the same access check, only after the owner turned token calls on, and marked with `X-Peek-Caller: token`. Containers sit on a private network and require a per-container token (`X-Peek-Backend-Token`). |
 | Brute force / spam | Per-IP rate limits on login and comment posting, plus per-account sign-in failure limits. |
 | Malicious content | HTML sniffed, binaries rejected, configurable `MaxBytesReader`; non-upload requests are capped at 64 KiB. |
@@ -296,7 +296,7 @@ Operational endpoints:
 | `/readyz` | Readiness check |
 | `/metrics` | Prometheus text metrics |
 
-`/metrics` is never anonymous: send `Authorization: Bearer <token>` with the `--metrics-token` value (or `PEEK_METRICS_TOKEN_FILE`), or with an admin API token when no metrics token is set. Full deployment checklist: [docs/operations.md](docs/operations.md).
+`/metrics` is never anonymous: send `Authorization: Bearer <token>` with the `--metrics-token` value (or `PEEK_METRICS_TOKEN_FILE`), or with an admin API token when no metrics token is set. Full deployment checklist: [docs/guides/operations.md](docs/guides/operations.md).
 
 ## Web dashboard
 
@@ -324,7 +324,7 @@ Two skills ship in this repo:
 
 ## Architecture
 
-See [docs/architecture-overview.md](docs/architecture-overview.md) for the package map and dependency rules.
+See [docs/architecture/overview.md](docs/architecture/overview.md) for the package map and dependency rules.
 
 Runtime CSS/JS lives in `internal/web/assets` and is embedded by Go. The root `assets/` directory is documentation media only.
 

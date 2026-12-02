@@ -50,3 +50,6 @@ mise run run
 ./bin/peek list
 ./bin/peek stats <slug>
 ```
+
+## Docs
+Open [docs/README.md](docs/README.md) first, then only the rows that match your task.

@@ -109,7 +109,7 @@ On managed cloud platforms, the `/data` path must be backed by that platform's p
 
 Peek can email people when a restricted page is shared with them. An admin configures SMTP on the **Email** tab of the **Admin** page; email is on only when both the SMTP host and the sender address are set, and with either blank sharing works as before and no mail is sent. The **Send test email** button sends a message to your own address using the saved settings, so save first.
 
-Peek sends a plain-text email with the page link when a grant is added to a restricted page and, to everyone who already has a grant, when a page is switched to restricted. Invites are sent by email too. A failed send never fails the share; it is logged and audited. The `smtp_*` settings are listed in the [reference](/peek/docs/reference/#runtime-settings), and the full behavior is in the [operator guide](https://github.com/privacyfence/peek/blob/main/docs/operations.md#email).
+Peek sends a plain-text email with the page link when a grant is added to a restricted page and, to everyone who already has a grant, when a page is switched to restricted. Invites are sent by email too. A failed send never fails the share; it is logged and audited. The `smtp_*` settings are listed in the [reference](/peek/docs/reference/#runtime-settings), and the full behavior is in the [operator guide](https://github.com/privacyfence/peek/blob/main/docs/guides/operations.md#email).
 
 ## Page Backends
 
@@ -120,7 +120,7 @@ Page backends let a page version come with a Docker image that Peek runs as a co
 3. When peekd runs in a container, attach it to the backend network so it can reach the backend containers. On Docker Desktop (macOS, Windows) a peekd running on the host cannot reach container addresses, so run it in a container there.
 4. On the **Backends** tab of the **Admin** page, set the allowed backend images (`ghcr.io/acme/` or an exact repository). Empty allows no backend. The same tab sets memory, CPU, idle stop, the cap on running backends and registry credentials for private images.
 
-The Docker socket is root on the host. Prefer rootless Docker or Podman, or a dedicated VM, and keep the allowed image list short. Peek runs every backend with fixed limits, a read-only root filesystem, no capabilities and no published ports, and owners cannot change that. Backend data volumes are not part of `peekd backup`. See `docs/operations.md` in the repository for the full operator notes, and `examples/contact-form` for a backend that sends email, with a Compose profile (`docker compose --profile backends up --build`) that runs peekd next to Mailpit.
+The Docker socket is root on the host. Prefer rootless Docker or Podman, or a dedicated VM, and keep the allowed image list short. Peek runs every backend with fixed limits, a read-only root filesystem, no capabilities and no published ports, and owners cannot change that. Backend data volumes are not part of `peekd backup`. See `docs/guides/operations.md` in the repository for the full operator notes, and `examples/contact-form` for a backend that sends email, with a Compose profile (`docker compose --profile backends up --build`) that runs peekd next to Mailpit.
 
 ## Proxy And Base URL
 
