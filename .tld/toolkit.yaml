@@ -42,6 +42,12 @@ ci:
     - workflow: pages.yml
       use_when: Verifying that the Astro docs site under docs/ still builds.
 
+spec:
+  version: "2.1.0"
+
+sysml:
+  subset: 1
+
 stacks: [go]
 roles:
   required:
