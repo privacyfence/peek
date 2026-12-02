@@ -44,7 +44,7 @@ peek rename <slug> "New name"
 
 Restricted pages are opened up with grants: `peek grant <slug> alice@example.com` for one person, `peek grant <slug> team@example.com --group` for a Google group, `peek grants <slug>` to list, and `peek revoke <slug> <email>` to remove. Someone signed in without a grant sees a 403 page. When an admin has set up email under **Admin → Email**, each new grantee gets an email with the link (in an allowed email domain, if one is set), and switching a page to restricted emails everyone who already has a grant. Peek does not email you when you grant yourself access, and a failed send is reported without undoing the grant.
 
-In the dashboard, the **Access** button on an upload's row renames the page, changes its visibility and, for restricted pages, adds or removes people and Google groups. Renaming changes the link to follow the new name; old links keep redirecting and are never given to another page.
+In the dashboard, the **Access** button on an upload's row renames the page, changes its visibility and, for restricted pages, adds or removes people and Google groups. Typing at least two characters in the email box suggests existing Peek accounts by name or email: only active accounts in the allowed email domain, never yourself. Renaming changes the link to follow the new name; old links keep redirecting and are never given to another page.
 
 ## Update A Page
 

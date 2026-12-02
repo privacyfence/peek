@@ -150,17 +150,27 @@
                     {{else}}
                     <p class="text-xs text-muted-foreground">Only you and admins can open this page until you share it.</p>
                     {{end}}
-                    <form method="POST" action="/dashboard/grants/{{.Slug}}" class="flex gap-2">
+                    <form method="POST" action="/dashboard/grants/{{.Slug}}" class="flex gap-2" x-data="peopleSuggest()">
                       <input type="hidden" name="csrf" value="{{$.CSRF}}">
                       {{if $.GroupGrantsEnabled}}
-                      <select name="kind" aria-label="Grant type" class="h-11 rounded-lg border border-input bg-secondary px-2 text-sm text-foreground">
+                      <select name="kind" aria-label="Grant type" x-model="kind" x-on:change="onInput()" class="h-11 rounded-lg border border-input bg-secondary px-2 text-sm text-foreground">
                         <option value="user">Person</option>
                         <option value="group">Google group</option>
                       </select>
                       {{else}}
                       <input type="hidden" name="kind" value="user">
                       {{end}}
-                      <input type="email" name="email" required maxlength="254" placeholder="name@example.com" aria-label="Email address" class="h-11 min-w-0 flex-1 rounded-lg border border-input bg-secondary px-3 text-sm text-foreground placeholder:text-muted-foreground transition focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20">
+                      <div class="relative min-w-0 flex-1">
+                        <input type="email" name="email" required maxlength="254" placeholder="name@example.com" aria-label="Email address" autocomplete="off" role="combobox" aria-autocomplete="list" :aria-expanded="open" aria-controls="hn-people-{{.Slug}}" x-model="q" x-on:input="onInput()" x-on:keydown.arrow-down.prevent="move(1)" x-on:keydown.arrow-up.prevent="move(-1)" x-on:keydown.enter="onEnter($event)" x-on:keydown.escape="onEscape($event)" x-on:blur="setTimeout(() => close(), 120)" class="h-11 w-full rounded-lg border border-input bg-secondary px-3 text-sm text-foreground placeholder:text-muted-foreground transition focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20">
+                        <ul x-show="open" x-cloak id="hn-people-{{.Slug}}" role="listbox" class="absolute left-0 right-0 top-full z-10 mt-1 max-h-60 overflow-y-auto rounded-lg border border-input bg-secondary text-sm">
+                          <template x-for="(p, i) in people" :key="p.email">
+                            <li role="option" :aria-selected="i === active" x-on:mousedown.prevent="pick(p)" class="cursor-pointer truncate px-3 py-2" :class="i === active ? 'bg-accent' : ''">
+                              <span x-text="p.email"></span>
+                              <span x-show="p.name && p.name !== p.email" x-text="p.name" class="ml-1 text-xs text-muted-foreground"></span>
+                            </li>
+                          </template>
+                        </ul>
+                      </div>
                       <button type="submit" class="h-11 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:bg-primary/90">Share</button>
                     </form>
                   </section>

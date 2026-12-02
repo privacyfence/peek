@@ -332,6 +332,9 @@ func TestDashboardRendersAccessDialogPerUpload(t *testing.T) {
 		`x-data="{ vis: 'restricted' }"`,
 		`x-ref="visibilityDialog"`,
 		`value="restricted" x-model="vis"`,
+		`x-data="peopleSuggest()"`,
+		`role="combobox"`,
+		`id="hn-people-page"`,
 	} {
 		if !strings.Contains(html, want) {
 			t.Fatalf("dashboard access dialog missing %q: %s", want, html)
