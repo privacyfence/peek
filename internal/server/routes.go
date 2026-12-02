@@ -26,6 +26,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/settings", s.authAdmin(s.handleGetSettings))
 	mux.HandleFunc("PUT /api/settings", s.authAdmin(s.handleUpdateSettings))
 	mux.HandleFunc("GET /api/audit", s.authAdmin(s.handleAuditLog))
+	mux.HandleFunc("GET /api/uploads/{slug}", s.authToken(s.handleGetUpload))
+	mux.HandleFunc("GET /api/uploads/{slug}/versions/{n}/html", s.authToken(s.handleGetUploadHTML))
 	mux.HandleFunc("GET /api/uploads/{slug}/versions", s.authToken(s.handleListVersions))
 	mux.HandleFunc("GET /api/uploads/{slug}/export", s.authToken(s.handleExportUpload))
 	mux.HandleFunc("GET /api/uploads/{slug}/grants", s.authToken(s.handleListGrants))

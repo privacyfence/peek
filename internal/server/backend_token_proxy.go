@@ -8,10 +8,10 @@ import (
 	"github.com/privacyfence/peek/internal/models"
 )
 
-// tokenCanCallBackend applies the /svc access rule to the token's account: public pages
+// tokenCanViewUpload is the rule for every token read of a page (/svc calls, details, HTML): public pages
 // to any token, signed-in pages to any active account, restricted pages to the owner,
 // admins and grantees (accountCanViewRestricted).
-func (s *Server) tokenCanCallBackend(ctx context.Context, t *models.Token, u *models.Upload) bool {
+func (s *Server) tokenCanViewUpload(ctx context.Context, t *models.Token, u *models.Upload) bool {
 	switch u.Visibility {
 	case models.UploadVisibilityPublic, models.UploadVisibilitySignedIn:
 		return true
@@ -47,7 +47,7 @@ func (s *Server) handleBackendTokenCall(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	// Before the version lookup, so a token without access cannot probe which versions exist.
-	if !s.tokenCanCallBackend(r.Context(), tok, u) {
+	if !s.tokenCanViewUpload(r.Context(), tok, u) {
 		jsonError(w, http.StatusForbidden, "access denied")
 		return
 	}

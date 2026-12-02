@@ -210,15 +210,17 @@ func apiCovStatus(t *testing.T, s *Server, method, path, token string, body stri
 func TestAPICovHandlersRequireAuthContext(t *testing.T) {
 	s := &Server{}
 	handlers := map[string]http.HandlerFunc{
-		"stats":         s.handleStats,
-		"export":        s.handleExportUpload,
-		"create token":  s.handleCreateToken,
-		"delete token":  s.handleDeleteToken,
-		"list grants":   s.handleListGrants,
-		"add grant":     s.handleAddGrant,
-		"remove grant":  s.handleRemoveGrant,
-		"rename":        s.handleRenameUpload,
-		"list versions": s.handleListVersions,
+		"stats":           s.handleStats,
+		"export":          s.handleExportUpload,
+		"create token":    s.handleCreateToken,
+		"delete token":    s.handleDeleteToken,
+		"list grants":     s.handleListGrants,
+		"add grant":       s.handleAddGrant,
+		"remove grant":    s.handleRemoveGrant,
+		"rename":          s.handleRenameUpload,
+		"list versions":   s.handleListVersions,
+		"get upload":      s.handleGetUpload,
+		"get upload html": s.handleGetUploadHTML,
 	}
 	for name, h := range handlers {
 		t.Run(name, func(t *testing.T) {

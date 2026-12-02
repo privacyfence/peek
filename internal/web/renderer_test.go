@@ -335,6 +335,11 @@ func TestDashboardRendersAccessDialogPerUpload(t *testing.T) {
 		`x-data="peopleSuggest()"`,
 		`role="combobox"`,
 		`id="hn-people-page"`,
+		`aria-label="Settings for page.html">Settings</button>`,
+		`aria-labelledby="hn-settings-title-page"`,
+		`id="hn-settings-title-page"`,
+		`>Settings for page.html</h3>`,
+		`uppercase tracking-wider text-muted-foreground">Access</h4>`,
 	} {
 		if !strings.Contains(html, want) {
 			t.Fatalf("dashboard access dialog missing %q: %s", want, html)
@@ -342,6 +347,14 @@ func TestDashboardRendersAccessDialogPerUpload(t *testing.T) {
 	}
 	if strings.Contains(html, `value="password"`) {
 		t.Fatalf("dashboard offers a password option: %s", html)
+	}
+	if strings.Index(html, `>Close</button>`) <= strings.Index(html, `action="/dashboard/grants/page"`) {
+		t.Fatalf("close button is not at the bottom of the settings dialog: %s", html)
+	}
+	for _, unwanted := range []string{`Access for page.html`, `>Access</button>`} {
+		if strings.Contains(html, unwanted) {
+			t.Fatalf("dashboard still contains %q: %s", unwanted, html)
+		}
 	}
 }
 

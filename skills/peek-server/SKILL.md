@@ -144,7 +144,7 @@ peek grant <slug> alice@example.com                  # let a person open it
 peek visibility <slug> public                        # anyone with the link
 ```
 
-Pages are restricted by default: only the owner, admins and grantees can open them. Page passwords were removed; migration 15 turned existing password pages into restricted pages. Owners and admins can also change visibility, manage grants and rename pages from the dashboard's **Access** row action; `peek rename <slug> <new name>` renames from the CLI (old links redirect).
+Pages are restricted by default: only the owner, admins and grantees can open them. Page passwords were removed; migration 15 turned existing password pages into restricted pages. Owners and admins can also change visibility, manage grants and rename pages from the dashboard's **Settings** row action; `peek rename <slug> <new name>` renames from the CLI (old links redirect).
 
 ### Share emails (SMTP)
 
@@ -163,6 +163,7 @@ The Docker socket is root on the host: prefer rootless Docker/Podman or a dedica
 ### Data export and deletion
 
 ```sh
+peek get <slug>      # details of one page (--html downloads its HTML)
 peek export <slug>   # JSON export with upload metadata, visits, and comments
 peek delete-all      # delete every upload owned by the configured token
 ```
