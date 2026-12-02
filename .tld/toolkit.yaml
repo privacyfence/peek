@@ -15,6 +15,9 @@ docs:
   changelog:
     file: CHANGELOG.md
     section: "## [Unreleased]"
+  website:
+    dir: docs
+    build: pnpm build
 
 git:
   main_branch: main
@@ -40,4 +43,16 @@ ci:
       use_when: Verifying that the Astro docs site under docs/ still builds.
 
 stacks: [go]
+roles:
+  required:
+    - role: tech-writer
+      at: [dod]
+      blocking: false
+
 deps:
+  audit:
+    - ecosystem: go
+      run: govulncheck ./...
+    - ecosystem: go
+      run: govulncheck ./...
+      cwd: examples/contact-form
