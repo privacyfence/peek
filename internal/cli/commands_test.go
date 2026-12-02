@@ -64,7 +64,7 @@ func runCaptured(t *testing.T, args ...string) (code int, stdout, stderr string)
 
 func TestRunSubcommandsFailWithoutConfiguration(t *testing.T) {
 	cmds := []string{
-		"login", "config", "upload", "list", "delete", "visibility", "rename",
+		"login", "config", "upload", "list", "get", "delete", "visibility", "rename",
 		"grant", "revoke", "grants", "versions", "stats", "comments", "export",
 		"delete-all", "token", "backend",
 	}

@@ -163,6 +163,7 @@ The Docker socket is root on the host: prefer rootless Docker/Podman or a dedica
 ### Data export and deletion
 
 ```sh
+peek get <slug>      # details of one page (--html downloads its HTML)
 peek export <slug>   # JSON export with upload metadata, visits, and comments
 peek delete-all      # delete every upload owned by the configured token
 ```

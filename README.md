@@ -41,6 +41,7 @@ Common follow-up commands:
 
 ```sh
 peek list
+peek get mypage-k7m2xq                  # details of one page, or --html to download it
 peek stats mypage-k7m2xq
 peek comments mypage-k7m2xq
 peek comments mypage-k7m2xq --version 2
@@ -165,6 +166,8 @@ peek upload <file.html> --visibility restricted [--name <filename>]
 peek upload <file.html> --slug <slug>   upload a new version of an existing page
 peek upload <file.html> --backend <image> [--backend-port <n>]   attach a container backend
 peek list
+peek get <slug> [--json]             show one page's details
+peek get <slug> --html [--version <n>|latest] [-o <file>]   download a page's HTML
 peek delete <slug>
 peek delete-all                        delete all your uploads
 peek visibility <slug> public          make an upload link-accessible
