@@ -12,6 +12,10 @@ All notable user-visible changes to Peek are recorded here. The format follows [
 - `peek backend data export` and `import` download and replace a page's `/data` volume, which `peekd backup` does not include. Imports are capped by the new `max_backend_data_import` setting (default 256 MiB).
 - `examples/random-number`: a minimal page backend (one button, a Python server that returns `openssl rand -hex 16`) with a line-by-line walkthrough of the Dockerfile and the backend token.
 
+### Changed
+
+- The dashboard's **Access** row button is now **Settings**, its dialog has a title, and **Close** sits at the bottom of the dialog.
+
 ## [0.18.1] - 2026-11-04
 
 ### Fixed
