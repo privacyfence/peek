@@ -187,7 +187,7 @@ Uploaded HTML itself remains sandboxed in all modes.
 
 A restricted page is opened up with grants. A user grant names one email address and matches the signed-in account with that email. A group grant names a Google Workspace group address and matches accounts that are direct or nested members of that group.
 
-Owners and admins can change a page's name, mode and grants later from the dashboard's **Access** dialog or with `peek rename`, `peek visibility` and `peek grant`. Restricted pages that someone shared with you, directly or through a Google group, are listed on your dashboard with a view-only icon. When an admin has configured email, each new grantee is emailed the link, and switching a page to restricted emails everyone who already has a grant; only recipients in the allowed email domain, when one is set, are mailed. Page passwords were removed, and pages that had one became restricted.
+Owners and admins can change a page's name, mode and grants later from the dashboard's **Settings** dialog or with `peek rename`, `peek visibility` and `peek grant`. Restricted pages that someone shared with you, directly or through a Google group, are listed on your dashboard with a view-only icon. When an admin has configured email, each new grantee is emailed the link, and switching a page to restricted emails everyone who already has a grant; only recipients in the allowed email domain, when one is set, are mailed. Page passwords were removed, and pages that had one became restricted.
 
 ```sh
 peek upload report.html --visibility restricted

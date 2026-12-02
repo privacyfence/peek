@@ -99,8 +99,9 @@
           <td class="px-3">
             {{if ne .Role "viewer"}}<div class="peek-row-actions">
               <div x-data="{ vis: '{{.Visibility}}' }" x-init="{{if eq $.ManageSlug .Slug}}$nextTick(() => $refs.visibilityDialog.showModal()){{end}}" class="m-0">
-                <button type="button" class="peek-row-button" x-on:click="$refs.visibilityDialog.showModal()">Access</button>
-                <dialog x-ref="visibilityDialog" class="peek-visibility-dialog" aria-labelledby="hn-visibility-title-{{.Slug}}">
+                <button type="button" class="peek-row-button" x-on:click="$refs.visibilityDialog.showModal()" aria-label="Settings for {{.Name}}">Settings</button>
+                <dialog x-ref="visibilityDialog" class="peek-visibility-dialog" aria-labelledby="hn-settings-title-{{.Slug}}">
+                  <h3 id="hn-settings-title-{{.Slug}}" class="mb-4 text-base font-semibold tracking-tight text-card-foreground">Settings for {{.Name}}</h3>
                   <form method="POST" action="/dashboard/rename/{{.Slug}}" class="mb-4 flex flex-col gap-2 border-b border-border pb-4">
                     <input type="hidden" name="csrf" value="{{$.CSRF}}">
                     <label for="hn-rename-{{.Slug}}" class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Name</label>
@@ -112,7 +113,7 @@
                   </form>
                   <form method="POST" action="/dashboard/visibility/{{.Slug}}" class="flex flex-col gap-3.5">
                     <input type="hidden" name="csrf" value="{{$.CSRF}}">
-                    <h3 id="hn-visibility-title-{{.Slug}}" class="text-sm font-semibold text-card-foreground">Access for {{.Name}}</h3>
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Access</h4>
                     <div class="inline-flex gap-0.5 self-start rounded-lg bg-muted p-0.5">
                       <label class="cursor-pointer rounded-md px-3 py-1.5 text-sm transition" :class="vis === 'restricted' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'">
                         <input type="radio" name="visibility" value="restricted" x-model="vis" class="sr-only"> Restricted
@@ -125,7 +126,6 @@
                       </label>
                     </div>
                     <div class="flex justify-end gap-2">
-                      <button type="button" class="peek-row-button" x-on:click="$refs.visibilityDialog.close()">Close</button>
                       <button type="submit" class="h-11 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:bg-primary/90">Save</button>
                     </div>
                   </form>
@@ -164,6 +164,7 @@
                       <button type="submit" class="h-11 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:bg-primary/90">Share</button>
                     </form>
                   </section>
+                  <div class="mt-4 flex justify-end border-t border-border pt-4"><button type="button" class="peek-row-button" x-on:click="$refs.visibilityDialog.close()">Close</button></div>
                 </dialog>
               </div>
               <a href="/dashboard/stats/{{.Slug}}" class="peek-row-button">Stats</a>

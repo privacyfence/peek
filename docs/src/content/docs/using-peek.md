@@ -16,7 +16,7 @@ New pages are `restricted` by default, so only you and admins can open them unti
 
 Links are made from the page name plus a random six-character suffix, for example /p/q3-plan-k7m2xq, so a page cannot be found by guessing its name. Renaming a page gives it a new suffixed link; old links keep redirecting.
 
-The dashboard is better when you want to paste HTML, choose visibility visually, or manage several pages at once. Its upload card has three modes: a file, pasted HTML, or **Empty page**, where you type a name and click **Create page** to get a page with a minimal HTML document titled with that name; upload versions to it afterwards. The **Pages** list shows each page by title with an icon: a pencil for pages you own, a shield for pages you can edit as an admin, and an eye for restricted pages shared with you (view only). Shared pages come from user grants on your email address and grants to Google groups you belong to, and show no Access, Stats or Delete actions.
+The dashboard is better when you want to paste HTML, choose visibility visually, or manage several pages at once. Its upload card has three modes: a file, pasted HTML, or **Empty page**, where you type a name and click **Create page** to get a page with a minimal HTML document titled with that name; upload versions to it afterwards. The **Pages** list shows each page by title with an icon: a pencil for pages you own, a shield for pages you can edit as an admin, and an eye for restricted pages shared with you (view only). Shared pages come from user grants on your email address and grants to Google groups you belong to, and show no Settings, Stats or Delete actions.
 
 <figure>
   <img src="/peek/assets/screenshots/05-dashboard-uploads.png" alt="Peek dashboard with the upload form and uploads table">
@@ -44,7 +44,7 @@ peek rename <slug> "New name"
 
 Restricted pages are opened up with grants: `peek grant <slug> alice@example.com` for one person, `peek grant <slug> team@example.com --group` for a Google group, `peek grants <slug>` to list, and `peek revoke <slug> <email>` to remove. Someone signed in without a grant sees a 403 page. When an admin has set up email under **Admin → Email**, each new grantee gets an email with the link (in an allowed email domain, if one is set), and switching a page to restricted emails everyone who already has a grant. Peek does not email you when you grant yourself access, and a failed send is reported without undoing the grant.
 
-In the dashboard, the **Access** button on an upload's row renames the page, changes its visibility and, for restricted pages, adds or removes people and Google groups. Renaming changes the link to follow the new name; old links keep redirecting and are never given to another page.
+In the dashboard, the **Settings** button on an upload's row renames the page, changes its visibility and, for restricted pages, adds or removes people and Google groups. Renaming changes the link to follow the new name; old links keep redirecting and are never given to another page.
 
 ## Update A Page
 
