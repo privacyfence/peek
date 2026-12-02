@@ -9,7 +9,7 @@ docs:
   must_read:
     - AGENTS.md
     - CONTRIBUTING.md
-    - docs/architecture.md
+    - docs/architecture-overview.md
     - docs/operations.md
   plan_dir: docs/plans/
   changelog:
