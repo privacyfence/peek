@@ -56,3 +56,9 @@ deps:
     - ecosystem: go
       run: govulncheck ./...
       cwd: examples/contact-form
+
+release:
+  workflow: cut-release.yml
+  version_files:
+    - path: VERSION
+      pattern: '^(\d+\.\d+\.\d+)$'

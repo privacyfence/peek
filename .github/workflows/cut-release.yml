@@ -1,31 +1,36 @@
 name: Cut release tag
+run-name: "Cut release from ${{ github.ref_name }} (dry_run=${{ inputs.dry_run }})"
 
 # The only way to cut a release. Pushing the tag is what starts release.yml, which builds
 # everything and creates the GitHub Release once, with all its files.
 #
+# The version comes from the VERSION file at the tip of main. The release pull request bumps it
+# together with CHANGELOG.md (`tld ops release-prepare`, run by the tld release skill); the tag is
+# "v" followed by that version.
+#
 # Do not publish a release (or "Create new tag") in the GitHub UI: Releases are immutable, so the
 # release would be locked before release.yml can attach any asset.
 #
-# The tag is pushed with RELEASE_TAG_TOKEN, never GITHUB_TOKEN: GitHub starts no workflow run for
-# an event raised by GITHUB_TOKEN, so such a tag would exist, look like a success, and release
-# nothing.
+# The tag is pushed with RELEASE_TAG_TOKEN, a secret of the release environment, never
+# GITHUB_TOKEN: GitHub starts no workflow run for an event raised by GITHUB_TOKEN, so such a tag
+# would exist, look like a success, and release nothing. Only the push step sees the token.
 
 on:
   workflow_dispatch:
     inputs:
-      version:
-        description: 'Version tag to cut from the tip of main, e.g. v0.15.2 or v0.16.0-rc.1'
-        required: true
-        type: string
       dry_run:
         description: 'Run every check and create the tag locally, but do NOT push it'
         required: false
         default: true
         type: boolean
 
-# GITHUB_TOKEN gets read-only access; the one write (the tag) uses RELEASE_TAG_TOKEN.
+# GITHUB_TOKEN only reads (the code, the workflow runs and the checks of the commit); the one
+# write (the tag) uses RELEASE_TAG_TOKEN.
 permissions:
   contents: read
+  actions: read
+  checks: read
+  statuses: read
 
 concurrency:
   group: cut-release
@@ -33,17 +38,27 @@ concurrency:
 
 jobs:
   tag:
+    name: cut-release
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Settings -> Environments -> release -> Required reviewers makes this a two-person go/no-go.
+    # Settings -> Environments -> release: required reviewers make this a two-person go/no-go, and
+    # the deployment branch rule "main" keeps the environment (and its secret) to main's copy of
+    # this file.
     environment: release
     steps:
+      - name: Check the run is on main
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Run this workflow on main (this run is on $GITHUB_REF)."
+            exit 1
+          fi
+
       - name: Check the release token is configured
         env:
           RELEASE_TAG_TOKEN: ${{ secrets.RELEASE_TAG_TOKEN }}
         run: |
           if [ -z "${RELEASE_TAG_TOKEN}" ]; then
-            echo "::error::RELEASE_TAG_TOKEN is not set. GITHUB_TOKEN cannot be used: a tag it pushes starts no workflow."
+            echo "::error::RELEASE_TAG_TOKEN is not set in the release environment. GITHUB_TOKEN cannot be used: a tag it pushes starts no workflow."
             exit 1
           fi
 
@@ -51,52 +66,127 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-          # The tag push below authenticates as this token.
-          token: ${{ secrets.RELEASE_TAG_TOKEN }}
+          persist-credentials: false
 
-      - name: Check the version and create the tag
-        id: tag
-        env:
-          VERSION: ${{ inputs.version }}
-          DRY_RUN: ${{ inputs.dry_run }}
+      - name: Read the version from VERSION
+        id: version
         run: |
           set -euo pipefail
-          if ! [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
-            echo "::error::'$VERSION' is not vMAJOR.MINOR.PATCH[-prerelease]." >&2
+          if [ ! -f VERSION ]; then
+            echo "::error::VERSION is missing at the tip of main." >&2
             exit 1
           fi
+          RAW="$(cat VERSION)"
+          if ! [[ "$RAW" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::VERSION must hold one line MAJOR.MINOR.PATCH. Its first bytes:" >&2
+            od -c VERSION | head -n 3 >&2
+            exit 1
+          fi
+          echo "tag=v$RAW" >> "$GITHUB_OUTPUT"
+
+      - name: Check main and the existing tags
+        id: main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
           if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then
-            echo "::error::Tag $VERSION already exists. A published release is immutable; use a new version." >&2
+            echo "::error::Tag $VERSION already exists. Bump VERSION in a release pull request first; a published release is immutable." >&2
+            exit 1
+          fi
+          NEWEST="$(git tag -l 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1 || true)"
+          if [ -n "$NEWEST" ] && [ "$(printf '%s\n%s\n' "$NEWEST" "$VERSION" | sort -V | tail -n 1)" != "$VERSION" ]; then
+            echo "::error::$VERSION is not higher than the newest release tag $NEWEST." >&2
             exit 1
           fi
           if [ -n "$(git tag --points-at HEAD)" ]; then
             echo "::error::HEAD already carries a release tag: $(git tag --points-at HEAD | tr '\n' ' ')" >&2
             exit 1
           fi
-          git fetch origin main
+          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.https://github.com/.extraheader=$AUTH" fetch origin main
           if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
             echo "::error::main moved while this job was starting; run it again." >&2
             exit 1
           fi
+          SHA="$(git rev-parse HEAD)"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          {
+            echo "Release tag: $VERSION (from VERSION)"
+            echo "Commit: $SHA"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # A red or unfinished check on the commit stops the release. Same rule as `tld ops release-check`:
+      # a completed check run is green when its conclusion is success, skipped or neutral; the legacy
+      # commit status is red on failure or error and waiting on pending (unless it has no statuses).
+      # Only this workflow's own runs (their check suites) are left out, and a commit without any
+      # other check run is not green.
+      - name: Check that the commit is green
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.main.outputs.sha }}
+        run: |
+          set -euo pipefail
+          OWN="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/cut-release.yml/runs?head_sha=${SHA}&per_page=100" \
+            --jq '[.workflow_runs[].check_suite_id]')"
+          RUNS="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/commits/${SHA}/check-runs?per_page=100" --jq '.check_runs[]' \
+            | jq -c --argjson own "$OWN" 'select((.check_suite.id as $s | $own | index($s)) == null)')"
+          if [ -z "$RUNS" ]; then
+            echo "::error::No checks found on $SHA: wait for CI on main, then run this again."
+            exit 1
+          fi
+          BAD="$(printf '%s\n' "$RUNS" | jq -r 'select(.status != "completed" or ((.conclusion // "") | IN("success", "skipped", "neutral") | not)) | "\(.name): \(.status) \(.conclusion // "")"')"
+          STATE="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${SHA}/status" --jq '"\(.state) \(.total_count)"')"
+          case "$STATE" in
+            "failure "*|"error "*) BAD="${BAD:+$BAD$'\n'}commit status: ${STATE%% *}" ;;
+            "pending 0") ;;
+            "pending "*) BAD="${BAD:+$BAD$'\n'}commit status: pending" ;;
+          esac
+          if [ -n "$BAD" ]; then
+            TOKEN="stop-$(openssl rand -hex 8)"
+            echo "::error::Checks on $SHA are not all green; wait for them or fix main, then run this again:"
+            echo "::stop-commands::$TOKEN"
+            while IFS= read -r line; do echo "  $line"; done <<< "$BAD"
+            echo "::$TOKEN::"
+            exit 1
+          fi
+          echo "Checks on $SHA are green."
+
+      - name: Create the tag
+        id: tag
+        env:
+          VERSION: ${{ steps.version.outputs.tag }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -a "$VERSION" -m "Peek $VERSION"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          if [ "$DRY_RUN" = "true" ]; then
-            echo "pushed=false" >> "$GITHUB_OUTPUT"
-          else
-            git push origin "refs/tags/$VERSION"
-            echo "pushed=true" >> "$GITHUB_OUTPUT"
-          fi
+          echo "pushed=false" >> "$GITHUB_OUTPUT"
+
+      # The only step that sees RELEASE_TAG_TOKEN, and only for a real run.
+      - name: Push the tag
+        id: push
+        if: inputs.dry_run == false
+        env:
+          RELEASE_TAG_TOKEN: ${{ secrets.RELEASE_TAG_TOKEN }}
+          VERSION: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$RELEASE_TAG_TOKEN" | base64 -w0)"
+          git -c "http.https://github.com/.extraheader=$AUTH" push origin "refs/tags/$VERSION"
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
 
       # The failure this guards is silent and total (see the header): ask whether the tag started
       # release.yml instead of trusting the push.
       - name: Verify the tag started release.yml
-        if: steps.tag.outputs.pushed == 'true'
+        if: steps.push.outputs.pushed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ steps.tag.outputs.sha }}
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ steps.version.outputs.tag }}
         run: |
           for attempt in $(seq 1 12); do
             FOUND="$(curl -sS --max-time 30 \
@@ -113,14 +203,14 @@ jobs:
             sleep 10
           done
           echo "::error::Tag $VERSION was pushed, but no release.yml run appeared for $SHA within 2 minutes."
-          echo "::error::Check that RELEASE_TAG_TOKEN is a real user or app token and not GITHUB_TOKEN, then delete the tag and run this again."
+          echo "::error::Check that RELEASE_TAG_TOKEN is a real user or app token and not GITHUB_TOKEN. Do not delete or move the tag: fix the token, bump VERSION in a new release pull request and cut that."
           exit 1
 
       - name: Summary
         if: always() && steps.tag.conclusion == 'success'
         env:
-          VERSION: ${{ inputs.version }}
-          PUSHED: ${{ steps.tag.outputs.pushed }}
+          VERSION: ${{ steps.version.outputs.tag }}
+          PUSHED: ${{ steps.push.outputs.pushed }}
         run: |
           if [ "$PUSHED" = "true" ]; then
             echo "## $VERSION: tag pushed, release.yml is running." >> "$GITHUB_STEP_SUMMARY"
