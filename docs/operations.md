@@ -86,7 +86,7 @@ A directory such as PrivacyFence can create and connect accounts through a provi
 
 ## Page Access
 
-Each page has one of three visibilities: `public` (anyone with the link), `signed-in` (any signed-in Peek account; renamed from `private`, existing pages are migrated), and `restricted` (only the owner, admins, and signed-in viewers matching a grant). New pages are `restricted` unless the uploader chooses otherwise. Page passwords were removed. Grants are user emails or Google group emails, managed with `peek grant`, `peek revoke` and `peek grants`, or the grants API, or the dashboard's **Access** dialog. Grants are stored for any visibility but only enforced while the page is `restricted`. They are read from the database on every view of `/p/...`, the comment API and the views API.
+Each page has one of three visibilities: `public` (anyone with the link), `signed-in` (any signed-in Peek account; renamed from `private`, existing pages are migrated), and `restricted` (only the owner, admins, and signed-in viewers matching a grant). New pages are `restricted` unless the uploader chooses otherwise. Page passwords were removed. Grants are user emails or Google group emails, managed with `peek grant`, `peek revoke` and `peek grants`, or the grants API, or the dashboard's **Settings** dialog. Grants are stored for any visibility but only enforced while the page is `restricted`. They are read from the database on every view of `/p/...`, the comment API and the views API.
 
 A signed-in viewer without a matching grant gets a 403 "Access denied" page naming the account they are signed in as, and the denial is written to the audit log as `page.access.denied`. Viewers who are not signed in are sent to the login page.
 

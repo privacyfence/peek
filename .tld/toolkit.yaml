@@ -1,3 +1,7 @@
+tld:
+  version: ">=2.0,<3"
+  extends: privacyfence/.github/tld/profile-base.yaml@5515f5de81e9ea9161fe3967e70d46bc46697b3e  # v1
+
 project:
   name: peek
 
@@ -16,7 +20,6 @@ git:
   main_branch: main
   branch_pattern: "<type>/<slug>"
   branch_types: [feat, fix, docs, refactor, test, chore, style]
-  merge_style: merge-commit
 
 verify:
   fast:
@@ -37,3 +40,4 @@ ci:
       use_when: Verifying that the Astro docs site under docs/ still builds.
 
 stacks: [go]
+deps:

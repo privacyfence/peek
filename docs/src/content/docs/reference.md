@@ -145,6 +145,8 @@ Usage:
   peek upload <file.html> --slug <slug>        upload a new version of an existing page
   peek upload <file.html> --backend <image> [--backend-port <n>]  attach a backend container
   peek list
+  peek get <slug> [--json]             show one page's details
+  peek get <slug> --html [--version <n>|latest] [-o <file>]   download a page's HTML
   peek delete <slug>
   peek visibility <slug> public
   peek visibility <slug> signed-in
@@ -201,6 +203,8 @@ Environment overrides:
 | `/p/<slug>/v/<n>` | page access | Version `n` of a page, with a banner when it is not the latest. |
 | `POST /api/upload` | token | Upload a page. Add `slug=<slug>` (form field, or query parameter for raw HTML) to add a version. |
 | `GET /api/uploads` | token | List your pages (admins see all). |
+| `GET /api/uploads/<slug>` | page access by token | Details of one page as JSON: `slug`, `name`, `owner`, `size`, `visibility`, `url`, `created_at`, `version`, `can_manage`. `owner` is filled only for the owner and admins. Answers 403 `access denied` (and audits `page.access.denied`) when the token's account may not view the page, and 404 for an unknown or renamed slug. |
+| `GET /api/uploads/<slug>/versions/<n\|latest>/html` | page access by token | The stored HTML of one version as an attachment. Same 403 and 404 answers; 404 `version not found` for a version that does not exist. |
 | `DELETE /api/uploads/<slug>` | token | Delete a page (owner or admin). |
 | `POST /api/uploads/<slug>/visibility` | token | Change visibility. JSON body `{"visibility":"public\|signed-in\|restricted"}`. |
 | `GET /api/uploads/<slug>/stats` | token | View statistics for a page; includes `token_calls`. |

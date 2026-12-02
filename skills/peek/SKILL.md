@@ -94,13 +94,14 @@ peek grants <slug>                           # list grants
 peek revoke <slug> alice@example.com         # remove (add --group for groups)
 ```
 
-Restricted pages admit only the owner, admins, and signed-in viewers matching a grant. Group grants need Google group lookup configured on the server. When the server has SMTP email configured, each new grantee gets an email with the link, and switching a page to restricted emails everyone who already has a grant. Grantees see the page in the dashboard's shared-with-me rows (view only). You can also switch an existing page with `peek visibility <slug> restricted`. Owners can manage grants in the dashboard's **Access** dialog, and rename a page with `peek rename <slug> <new name>` (old links redirect).
+Restricted pages admit only the owner, admins, and signed-in viewers matching a grant. Group grants need Google group lookup configured on the server. When the server has SMTP email configured, each new grantee gets an email with the link, and switching a page to restricted emails everyone who already has a grant. Grantees see the page in the dashboard's shared-with-me rows (view only). You can also switch an existing page with `peek visibility <slug> restricted`. Owners can manage grants in the dashboard's **Settings** dialog, and rename a page with `peek rename <slug> <new name>` (old links redirect).
 
 ### Upload a new version of a page
 
 ```sh
 peek upload page.html --slug <slug>
 peek versions <slug>
+peek get <slug> [--json]   # details of one page you may view; --html [--version <n>|latest] [-o <file>] downloads its HTML
 ```
 
 The link stays the same and serves the latest version; `/p/<slug>/v/<n>` serves version `n`. `--slug` cannot be combined with `--visibility` or `--name`.
