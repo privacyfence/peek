@@ -94,7 +94,7 @@ peek grants <slug>                           # list grants
 peek revoke <slug> alice@example.com         # remove (add --group for groups)
 ```
 
-Restricted pages admit only the owner, admins, and signed-in viewers matching a grant. Group grants need Google group lookup configured on the server. When the server has SMTP email configured, each new grantee gets an email with the link, and switching a page to restricted emails everyone who already has a grant. Grantees see the page in the dashboard's shared-with-me rows (view only). You can also switch an existing page with `peek visibility <slug> restricted`. Owners can manage grants in the dashboard's **Access** dialog, and rename a page with `peek rename <slug> <new name>` (old links redirect).
+Restricted pages admit only the owner, admins, and signed-in viewers matching a grant. Group grants need Google group lookup configured on the server. When the server has SMTP email configured, each new grantee gets an email with the link, and switching a page to restricted emails everyone who already has a grant. Grantees see the page in the dashboard's shared-with-me rows (view only). You can also switch an existing page with `peek visibility <slug> restricted`. Owners can manage grants in the dashboard's **Settings** dialog, and rename a page with `peek rename <slug> <new name>` (old links redirect).
 
 ### Upload a new version of a page
 
