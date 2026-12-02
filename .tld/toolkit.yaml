@@ -40,3 +40,4 @@ ci:
       use_when: Verifying that the Astro docs site under docs/ still builds.
 
 stacks: [go]
+deps:
