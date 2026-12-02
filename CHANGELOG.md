@@ -16,6 +16,7 @@ All notable user-visible changes to Peek are recorded here. The format follows [
 ### Changed
 
 - The dashboard's **Access** row button is now **Settings**, its dialog has a title, and **Close** sits at the bottom of the dialog.
+- Releases take their version from the new `VERSION` file, which the release pull request bumps with CHANGELOG.md; **Cut release tag** no longer has a version input, runs only on main, and also stops when a check on main is not green.
 
 ## [0.18.1] - 2026-11-04
 
