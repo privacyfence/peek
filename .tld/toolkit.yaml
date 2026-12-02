@@ -6,11 +6,11 @@ project:
   name: peek
 
 docs:
+  index: docs/README.md
   must_read:
     - AGENTS.md
     - CONTRIBUTING.md
-    - docs/architecture-overview.md
-    - docs/operations.md
+    - docs/architecture/overview.md
   plan_dir: docs/plans/
   changelog:
     file: CHANGELOG.md

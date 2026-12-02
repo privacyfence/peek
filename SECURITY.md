@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes go into the latest release. Older releases do not get backports; upgrade notes for every version are in [docs/operations.md](docs/operations.md#upgrades-and-rollbacks).
+Security fixes go into the latest release. Older releases do not get backports; upgrade notes for every version are in [docs/guides/operations.md](docs/guides/operations.md#upgrades-and-rollbacks).
 
 ## Reporting a vulnerability
 
@@ -20,4 +20,4 @@ Fixes are announced in a GitHub Security Advisory and in the release notes and `
 
 ## Past audits
 
-The latest internal audit is [docs/audits/2026-10-security-and-coverage-audit.md](docs/audits/2026-10-security-and-coverage-audit.md).
+The latest internal audit is [docs/reference/2026-10-security-and-coverage-audit.md](docs/reference/2026-10-security-and-coverage-audit.md).
