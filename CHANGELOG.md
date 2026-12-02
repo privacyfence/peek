@@ -4,6 +4,8 @@ All notable user-visible changes to Peek are recorded here. The format follows [
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-02
+
 ### Added
 
 - The dashboard's Settings dialog suggests existing Peek accounts (by name or email) while you type an email to share a restricted page with.
