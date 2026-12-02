@@ -6,6 +6,7 @@ All notable user-visible changes to Peek are recorded here. The format follows [
 
 ### Added
 
+- The dashboard's Settings dialog suggests existing Peek accounts (by name or email) while you type an email to share a restricted page with.
 - `peek get <slug>` shows one page's details and `peek get <slug> --html` downloads its HTML. They use new `GET /api/uploads/<slug>` and `GET /api/uploads/<slug>/versions/<n|latest>/html`, which any API token may call on a page its account may view (owner and admins see the owner's name).
 - API tokens can call a page's backend through `/api/uploads/<slug>/versions/<n|latest>/svc/<path>`, under the same access rule as the page, once the owner turns it on with `peek backend token-calls on <slug>` (or `peek backend set --allow-token-calls`). Backends get `X-Peek-Caller` (`browser` or `token`), and `peek stats` shows token calls per caller and version.
 - `peek backend call <slug> <path>` calls a page's backend with your login.

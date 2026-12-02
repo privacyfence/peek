@@ -119,6 +119,7 @@ type Server struct {
 
 	backends       *backends.Manager // nil = page backends are off
 	backendLimiter *limiter
+	suggestLimiter *limiter
 	backendClient  *http.Client
 
 	pageEvents pageEventHub
@@ -271,6 +272,7 @@ func New(cfg Config) (*Server, error) {
 		provisioningKeyName:    fileProvisionerName(cfg),
 		visitQueue:             make(chan visitEvent, 256),
 		backendLimiter:         newLimiter(240, time.Minute),
+		suggestLimiter:         newLimiter(120, time.Minute),
 		backendClient: &http.Client{
 			Timeout:       30 * time.Second,
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },

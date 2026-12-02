@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -242,4 +243,67 @@ func TestAccountScanErrors(t *testing.T) {
 	wantErr(t, "ListAccounts", err, errScan)
 	_, err = s.GetAccountByID(ctx, a.ID)
 	wantErr(t, "GetAccountByID", err, errScan)
+}
+
+func TestSuggestAccounts(t *testing.T) {
+	ctx := context.Background()
+	s := openTokenTestStore(t)
+	for _, a := range []struct{ email, name string }{
+		{"alice@example.test", "Alice Smith"},
+		{"bob@example.test", "Robert Jones"},
+		{"carol@other.test", "Carol"},
+		{"100%@example.test", "Percent"},
+		{"a_b@example.test", "Under"},
+		{"axb@example.test", "Wild"},
+		{"gone@example.test", "Alice Gone"},
+	} {
+		if _, err := s.CreateAccount(ctx, a.email, a.name, false); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := s.CreateAccount(ctx, "", "Alice Automation", false); err != nil {
+		t.Fatal(err)
+	}
+	gone, err := s.GetAccountByEmail(ctx, "gone@example.test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SetAccountDisabled(ctx, gone.ID, true); err != nil {
+		t.Fatal(err)
+	}
+
+	tests := []struct {
+		name, query, domain string
+		limit               int
+		want                []string
+	}{
+		{"email match", "ALI", "", 10, []string{"alice@example.test"}},
+		{"name match", "robert", "", 10, []string{"bob@example.test"}},
+		{"percent is literal", "%", "", 10, []string{"100%@example.test"}},
+		{"underscore is literal", "a_b", "", 10, []string{"a_b@example.test"}},
+		{"domain filter", "carol", "example.test", 10, nil},
+		{"domain keeps matching", "a", "OTHER.test", 10, []string{"carol@other.test"}},
+		{"limit and order", "example", "", 2, []string{"100%@example.test", "a_b@example.test"}},
+		{"empty query", "  ", "", 10, nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := s.SuggestAccounts(ctx, tt.query, tt.domain, tt.limit)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var emails []string
+			for _, p := range got {
+				emails = append(emails, p.Email)
+			}
+			if strings.Join(emails, ",") != strings.Join(tt.want, ",") {
+				t.Fatalf("got %v, want %v", emails, tt.want)
+			}
+		})
+	}
+
+	_ = s.Close()
+	if _, err := s.SuggestAccounts(ctx, "a", "", 5); err == nil {
+		t.Fatal("expected error on closed store")
+	}
 }

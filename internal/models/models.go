@@ -65,6 +65,12 @@ type Account struct {
 	UpdatedAt    time.Time
 }
 
+// AccountSuggestion is the part of an account the share box may show.
+type AccountSuggestion struct {
+	Email string `json:"email"`
+	Name  string `json:"name"`
+}
+
 type OAuthIdentity struct {
 	ID             int64
 	AccountID      int64
