@@ -87,6 +87,36 @@ func (s *Store) ListAccounts(ctx context.Context) ([]models.Account, error) {
 	return out, rows.Err()
 }
 
+// SuggestAccounts returns active accounts whose email or name contains query,
+// restricted to emails in domain when domain is not empty, ordered by email.
+func (s *Store) SuggestAccounts(ctx context.Context, query, domain string, limit int) ([]models.AccountSuggestion, error) {
+	query = strings.ToLower(strings.TrimSpace(query))
+	domain = strings.ToLower(strings.TrimSpace(domain))
+	if query == "" {
+		return nil, nil
+	}
+	like := "%" + escapeLike(query) + "%"
+	rows, err := s.QueryContext(ctx, `SELECT email, name FROM accounts WHERE email IS NOT NULL AND email <> '' AND disabled = 0 AND (lower(email) LIKE ? ESCAPE '\' OR lower(name) LIKE ? ESCAPE '\') AND (? = '' OR lower(email) LIKE ? ESCAPE '\') ORDER BY email LIMIT ?`,
+		like, like, domain, "%@"+escapeLike(domain), limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []models.AccountSuggestion
+	for rows.Next() {
+		var a models.AccountSuggestion
+		if err := rows.Scan(&a.Email, &a.Name); err != nil {
+			return nil, err
+		}
+		out = append(out, a)
+	}
+	return out, rows.Err()
+}
+
+func escapeLike(s string) string {
+	return strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(s)
+}
+
 func (s *Store) SetAccountAdmin(ctx context.Context, id int64, isAdmin bool) error {
 	res, err := s.ExecContext(ctx, `UPDATE accounts SET is_admin=?, updated_at=? WHERE id=?`, boolToInt(isAdmin), time.Now().Unix(), id)
 	if err != nil {

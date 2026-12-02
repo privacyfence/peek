@@ -271,6 +271,19 @@ func TestDashboardAlpineClipboardUsesSharedFailureFeedback(t *testing.T) {
 	}
 }
 
+func TestDashboardAlpineHasPeopleSuggest(t *testing.T) {
+	b, err := assetsFS.ReadFile("assets/dashboard-alpine.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	src := string(b)
+	for _, want := range []string{`Alpine.data("peopleSuggest"`, `/dashboard/people?q=`} {
+		if !strings.Contains(src, want) {
+			t.Fatalf("dashboard alpine missing %q", want)
+		}
+	}
+}
+
 func TestDashboardAlpineTracksUploadSource(t *testing.T) {
 	b, err := assetsFS.ReadFile("assets/dashboard-alpine.js")
 	if err != nil {
