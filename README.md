@@ -107,7 +107,7 @@ Comments live in a side panel. Signed-in viewers comment as their account; anony
 
 ### Filters in the address bar
 
-A page can keep its filters in the viewer's address bar with `peek.params` (read) and `peek.setParams({ region: "eu", q: null })` (merge; `null` or `""` removes a key; a string replaces all). Peek mirrors them into the query string of `/p/<slug>` and passes them back to the page on load, up to 2048 characters.
+A page can keep its filters in the viewer's address bar with `peek.params` (read) and `peek.setParams({ region: "eu", q: null })` (merge; `null` or `""` removes a key; a string replaces all). Peek mirrors them into the query string of `/p/<slug>` and hands them back to the page as its `location.hash`, up to 2048 characters. The bridge is added at the end of the page, so read `peek.params` once the document has loaded; see [Keep Filters In The Address Bar](docs/src/content/docs/using-peek.md#keep-filters-in-the-address-bar).
 
 ## Page backends
 

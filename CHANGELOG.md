@@ -4,6 +4,10 @@ All notable user-visible changes to Peek are recorded here. The format follows [
 
 ## [Unreleased]
 
+### Fixed
+
+- The user guide and README no longer say `peek.params` is ready before a page's own scripts run: the bridge loads at the end of the page, so the guide now shows how to read it after `DOMContentLoaded` or from `location.hash`, and how to check a shared filter link and keep it on one version.
+
 ## [0.19.0] - 2026-12-02
 
 ### Added

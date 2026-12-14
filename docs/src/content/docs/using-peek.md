@@ -93,15 +93,30 @@ Scripts and scheduled agents can call the backend with an API token. Turn it on 
 
 ## Keep Filters In The Address Bar
 
-A page that has filters, tabs or a selected row can store them in the viewer's address bar, so a copied link reopens the same view. The Peek bridge provides `peek.params` (a read-only `URLSearchParams` of the page's current state) and `peek.setParams`:
+A page that has filters, tabs or a selected row can store them in the viewer's address bar, so a copied link reopens the same view. The Peek bridge provides `peek.params` (a read-only `URLSearchParams` of the page's current state) and `peek.setParams`.
+
+Peek hands the query string of the viewer link to the page as its `location.hash`, and adds the bridge script just before the page's `</body>`. A script that runs before that point, such as an inline script in `<head>`, finds no `peek` object yet. Read `peek.params` once the document has been parsed, or parse `location.hash` yourself in an earlier script:
 
 ```js
-const region = peek.params.get("region");
+document.addEventListener("DOMContentLoaded", () => {
+  const region = peek.params.get("region"); // the bridge has loaded
+  // Set up the report with region.
+});
+
+// In a script that runs before the bridge:
+const early = new URLSearchParams(location.hash.slice(1)).get("region");
+```
+
+When a filter changes, call `peek.setParams` to update the page's state and the viewer's address bar:
+
+```js
 peek.setParams({ region: "eu", q: null }); // merges; null, undefined or "" removes a key
 peek.setParams("region=eu&q=sales");       // a string replaces all params
 ```
 
-Peek mirrors the params into the query string of `/p/<slug>` and hands them back to the page on load, so `peek.params` is ready before the page's own scripts run. Assigning `location.hash` inside the page works too. The query string is limited to 2048 characters; `setParams` returns `false` and changes nothing when it is longer.
+Assigning `location.hash` inside the page works too. The query string is limited to 2048 characters; `setParams` returns `false` and changes nothing when it is longer.
+
+To check a shared link, select a filter, copy the address bar and open the link in a private window, signed out for a public page or signed in as an account that may view the page. The same controls should be selected and the report should show the same result. `/p/<slug>` always shows the latest version, so the same filters can show other data after a new upload. To keep reviewers on the version you shared, put the query string on the versioned link: `/p/<slug>/v/<n>?region=eu`.
 
 ## Install A Page As An App
 
